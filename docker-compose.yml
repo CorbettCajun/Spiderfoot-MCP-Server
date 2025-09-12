@@ -1,0 +1,17 @@
+services:
+  spiderfoot-mcp:
+    build:
+      context: .
+    image: spiderfoot-mcp:local
+    container_name: spiderfoot-mcp
+    environment:
+      # Points to your local SpiderFoot Web UI/API running on the host
+      - SPIDERFOOT_BASE_URL=http://host.docker.internal:5001
+      - ALLOW_START_SCAN=true
+      - MCP_HTTP_PORT=3000
+    ports:
+      - "5002:3000"
+    restart: unless-stopped
+    # If you maintain a .env file, you can pass it in explicitly:
+    # env_file:
+    #   - .env
