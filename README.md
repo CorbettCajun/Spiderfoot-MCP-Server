@@ -1,52 +1,107 @@
-# SpiderFoot MCP Server (TypeScript)
+# SpiderFoot MCP Agent
 
-An MCP server that exposes key SpiderFoot functionality (running locally in Docker) as tools via the Model Context Protocol.
+A Node.js implementation of the Model Context Protocol (MCP) server that exposes SpiderFoot's functionality as tools. This project provides both an MCP server and a web client for interacting with the SpiderFoot web interface.
 
-- Wraps the SpiderFoot web UI/API on `http://127.0.0.1:5001` (see `spiderfoot/docker-compose.yml`).
-- No authentication required by default; optional Digest auth placeholders are present for future use.
-- Starting scans is allowed by default; toggle with `ALLOW_START_SCAN`.
+## Features
+
+- **MCP Server**: Exposes SpiderFoot functionality through the Model Context Protocol
+- **Web Client**: Programmatic interface to interact with SpiderFoot's web interface
+- **TypeScript Support**: Full TypeScript support for better development experience
+- **Docker Support**: Easy deployment using Docker
+- **Modular Design**: Easy to extend with new functionality
 
 ## Requirements
 
 - Node.js 18+ (recommended 20+)
-- A local SpiderFoot container exposing port 5001 (e.g. `docker-compose up` in the `spiderfoot/` repo)
+- A local SpiderFoot instance (Docker or direct installation)
+  - Default web interface URL: `http://127.0.0.1:5001`
+- Docker (optional, for containerized deployment)
 
 ## Setup
 
+### Prerequisites
+
+1. Ensure you have a running instance of SpiderFoot
+2. Clone this repository:
+   ```bash
+   git clone https://github.com/yourusername/Spiderfoot-MCP-Agent.git
+   cd Spiderfoot-MCP-Agent
+   ```
+
+### Installation
+
 1. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-```bash
-npm install
-```
+2. Configure environment:
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Edit the `.env` file with your SpiderFoot details:
+   ```env
+   # Base URL of your SpiderFoot instance
+   SPIDERFOOT_BASE_URL=http://127.0.0.1:5001
+   
+   # Authentication (if enabled in SpiderFoot)
+   # SPIDERFOOT_USER=username
+   # SPIDERFOOT_PASS=password
+   
+   # Allow starting scans through the API
+   ALLOW_START_SCAN=true
+   ```
 
-2. Copy environment file and adjust as needed:
+## Usage
 
-```bash
-cp .env.example .env
-```
+### Running the MCP Server
 
-Key variables:
-
-- `SPIDERFOOT_BASE_URL` (default: `http://127.0.0.1:5001`)
-- `ALLOW_START_SCAN` (default: `true`)
-- `SPIDERFOOT_USER` / `SPIDERFOOT_PASS` (optional – only if you enable Digest auth on SpiderFoot)
-
-## Development
-
-Run in watch mode (stdio transport):
-
+#### Development Mode (stdio transport)
 ```bash
 npm run dev
 ```
 
-Run in watch mode (HTTP transport):
-
+#### Development Mode (HTTP transport)
 ```bash
 npm run dev:http
 ```
 
-Type-check and build:
+#### Production Build
+```bash
+# Build the project
+npm run build
 
+# Start the server
+npm start
+```
+
+### Using the Web Client
+
+The package includes a web client that can be used to interact with the SpiderFoot web interface programmatically.
+
+```javascript
+import { SpiderFootWebClient } from './spiderfoot-web-client.js';
+
+// Create a new client instance
+const client = new SpiderFootWebClient('http://127.0.0.1:5001');
+
+// List all scans
+const scans = await client.listScans();
+console.log('Existing scans:', scans);
+
+// Start a new scan
+try {
+  const result = await client.startScan('example.com', ['type_DNS_TEXT'], 'domain', 'test-scan');
+  console.log('Scan started:', result);
+} catch (error) {
+  console.error('Failed to start scan:', error);
+}
+```
+
+## Development
+
+### Building the Project
 ```bash
 npm run typecheck
 npm run build
